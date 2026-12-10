@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "threads": 4,
+  "neural_epochs": 25,
+  "neural_models": ["lstm", "patchtst", "tft"],
+  "tree_rounds": 450,
+  "quantile_rounds": 400,
+  "interval_calibration": true
+}

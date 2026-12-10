@@ -1,0 +1,18 @@
+{
+  "reference_load_kw": 1000.0,
+  "capacity_kwh": 500.0,
+  "energy_min_kwh": 50.0,
+  "energy_max_kwh": 450.0,
+  "initial_energy_kwh": 250.0,
+  "terminal_energy_kwh": 250.0,
+  "power_kw": 250.0,
+  "charge_efficiency": 0.95,
+  "discharge_efficiency": 0.95,
+  "on_peak_start_et": 16,
+  "on_peak_end_et": 21,
+  "on_peak_usd_per_kwh": 0.16,
+  "off_peak_usd_per_kwh": 0.08,
+  "daily_peak_usd_per_kw": 0.50,
+  "throughput_usd_per_kwh": 0.01,
+  "solver_time_limit_s": 15
+}

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pjm-forecast-storage"
+version = "1.0.0"
+description = "Day-ahead PJM load forecasting and battery dispatch replay"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "fastapi==0.115.12",
+  "httpx==0.28.1",
+  "numpy==2.2.6",
+  "pandas==2.2.3",
+  "plotly==6.1.2",
+  "pyarrow==20.0.0",
+  "streamlit==1.49.1",
+  "tzdata>=2025.2",
+  "uvicorn==0.34.3",
+]
+[project.optional-dependencies]
+training = [
+  "joblib==1.5.1",
+  "lightgbm==4.6.0",
+  "ortools==9.14.6206",
+  "scikit-learn==1.6.1",
+  "torch==2.7.1",
+  "xgboost==3.0.2",
+]
+tracking = ["mlflow-skinny==3.1.1"]
+
+[dependency-groups]
+dev = ["pytest==8.4.2"]
+
+[project.scripts]
+gridcast = "gridcast.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gridcast"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
