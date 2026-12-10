@@ -1,0 +1,78 @@
+{
+  "run_id": "20261210T091859Z-7fd2b845",
+  "scenario": "Illustrative tariff and battery, public PJM load shape",
+  "paired_days": 356,
+  "excluded_days": [],
+  "battery": {
+    "reference_load_kw": 1000.0,
+    "capacity_kwh": 500.0,
+    "energy_min_kwh": 50.0,
+    "energy_max_kwh": 450.0,
+    "initial_energy_kwh": 250.0,
+    "terminal_energy_kwh": 250.0,
+    "power_kw": 250.0,
+    "charge_efficiency": 0.95,
+    "discharge_efficiency": 0.95,
+    "on_peak_start_et": 16,
+    "on_peak_end_et": 21,
+    "on_peak_usd_per_kwh": 0.16,
+    "off_peak_usd_per_kwh": 0.08,
+    "daily_peak_usd_per_kw": 0.5,
+    "throughput_usd_per_kwh": 0.01,
+    "solver_time_limit_s": 15
+  },
+  "strategies": [
+    {
+      "strategy": "no_storage",
+      "total_usd": 836539.8882895644,
+      "energy_usd": 674433.6800716416,
+      "peak_usd": 162106.20821792286,
+      "wear_usd": 0.0,
+      "mean_daily_peak_kw": 910.7090349321509,
+      "equivalent_cycles": 0.0,
+      "saving_vs_no_storage_pct": 0.0
+    },
+    {
+      "strategy": "tou_rule",
+      "total_usd": 858162.618794002,
+      "energy_usd": 669607.0695453258,
+      "peak_usd": 187129.6755644657,
+      "wear_usd": 1425.8736842105266,
+      "mean_daily_peak_kw": 1051.2903121599197,
+      "equivalent_cycles": 142.58736842105264,
+      "saving_vs_no_storage_pct": -2.584781766790417
+    },
+    {
+      "strategy": "seasonal_optimizer",
+      "total_usd": 829712.0100036191,
+      "energy_usd": 665862.2166088193,
+      "peak_usd": 160746.55696334,
+      "wear_usd": 3103.236431459789,
+      "mean_daily_peak_kw": 903.0705447378651,
+      "equivalent_cycles": 310.3236431459789,
+      "saving_vs_no_storage_pct": 0.8162047478579812
+    },
+    {
+      "strategy": "forecast_optimizer",
+      "total_usd": 826448.979608497,
+      "energy_usd": 665751.3090779984,
+      "peak_usd": 157673.30806799285,
+      "wear_usd": 3024.3624625057228,
+      "mean_daily_peak_kw": 885.8051015055778,
+      "equivalent_cycles": 302.43624625057225,
+      "saving_vs_no_storage_pct": 1.2062674861446039
+    },
+    {
+      "strategy": "perfect_foresight",
+      "total_usd": 821569.8411341701,
+      "energy_usd": 665857.6191680735,
+      "peak_usd": 152606.74749931137,
+      "wear_usd": 3105.474466785102,
+      "mean_daily_peak_kw": 857.341278086019,
+      "equivalent_cycles": 310.5474466785102,
+      "saving_vs_no_storage_pct": 1.7895198262455745
+    }
+  ],
+  "forecast_vs_seasonal_pct": 0.39327264831418984,
+  "forecast_regret_usd": 4879.13847432693
+}

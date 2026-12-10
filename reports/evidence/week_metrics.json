@@ -1,0 +1,27 @@
+{
+  "horizon_hours": 168,
+  "test_windows": 47,
+  "train_windows": 657,
+  "validation_windows": 44,
+  "first_test_origin": "2025-01-06T00:00:00+00:00",
+  "selection": "Fixed LightGBM specification; early stopping on 2024 nonoverlapping Mondays",
+  "lightgbm": {
+    "mae_mw": 7633.987997658519,
+    "rmse_mw": 10334.729317392044,
+    "wape_pct": 7.88766618057417
+  },
+  "seasonal": {
+    "mae_mw": 8715.69490881459,
+    "rmse_mw": 11899.91520302921,
+    "wape_pct": 9.005318320325511
+  },
+  "wape_by_day_pct": [
+    7.737688652627074,
+    8.196223941575237,
+    8.382656805748308,
+    8.004471692162106,
+    7.782705680288164,
+    7.707818260231815,
+    7.342522323138284
+  ]
+}

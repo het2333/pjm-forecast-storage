@@ -1,0 +1,100 @@
+{
+  "source": "U.S. EIA-930 Hourly Electric Grid Monitor",
+  "balancing_authority": "PJM",
+  "target": "Demand (MW)",
+  "timezone": "UTC",
+  "raw_rows": 35064,
+  "missing_timestamps": 0,
+  "missing_load_after_reindexing": 120,
+  "files": [
+    {
+      "name": "EIA930_BALANCE_2022_Jan_Jun.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2022_Jan_Jun.csv",
+      "sha256": "d3d315a0c29d9527a1c64cf6ddcdcc5c0b7281fddd99199bd70f06d242e503d5",
+      "bytes": 42567904,
+      "file_mtime_utc": "2026-12-10T08:59:12.788803+00:00",
+      "pjm_rows": 4343,
+      "null_demand": 22,
+      "first_utc": "2022-01-01T06:00:00+00:00",
+      "last_utc": "2022-07-01T04:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2022_Jul_Dec.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2022_Jul_Dec.csv",
+      "sha256": "267575c29ef40f386bcf3bc3993013b9ce13a3a154b89b702559a75dd742976d",
+      "bytes": 42909865,
+      "file_mtime_utc": "2026-12-10T08:59:36.342439+00:00",
+      "pjm_rows": 4417,
+      "null_demand": 1,
+      "first_utc": "2022-07-01T05:00:00+00:00",
+      "last_utc": "2023-01-01T05:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2023_Jan_Jun.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jan_Jun.csv",
+      "sha256": "a0e14e9c07ab4cc1de3e384c7be890b0c61d9de3fe04ad3ae5ec739f1f35ec1b",
+      "bytes": 41981693,
+      "file_mtime_utc": "2026-12-10T08:59:08.491964+00:00",
+      "pjm_rows": 4343,
+      "null_demand": 0,
+      "first_utc": "2023-01-01T06:00:00+00:00",
+      "last_utc": "2023-07-01T04:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2023_Jul_Dec.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jul_Dec.csv",
+      "sha256": "c719fc1b513eec8982ce209b6e3173fc64b2d0d243f83d3bf0d8d1adf6222de2",
+      "bytes": 42574041,
+      "file_mtime_utc": "2026-12-10T08:59:06.583257+00:00",
+      "pjm_rows": 4417,
+      "null_demand": 25,
+      "first_utc": "2023-07-01T05:00:00+00:00",
+      "last_utc": "2024-01-01T05:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2024_Jan_Jun.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jan_Jun.csv",
+      "sha256": "26768c495c3ba987e29d79df2e40d4e741f9dbcff086f53c12ff774465756a10",
+      "bytes": 41742812,
+      "file_mtime_utc": "2026-12-10T08:59:16.173287+00:00",
+      "pjm_rows": 4367,
+      "null_demand": 22,
+      "first_utc": "2024-01-01T06:00:00+00:00",
+      "last_utc": "2024-07-01T04:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2024_Jul_Dec.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jul_Dec.csv",
+      "sha256": "a602a8e577cfdd2fa3083413eaa4dd8ba7f0d2b26a2986f8f6d22917465ea49f",
+      "bytes": 47928993,
+      "file_mtime_utc": "2026-12-10T08:59:18.853150+00:00",
+      "pjm_rows": 4417,
+      "null_demand": 25,
+      "first_utc": "2024-07-01T05:00:00+00:00",
+      "last_utc": "2025-01-01T05:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2025_Jan_Jun.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jan_Jun.csv",
+      "sha256": "fac4bb991dfa1dab3b4b35300ccab54ac99be13a40ce91954db8ddafb2816242",
+      "bytes": 47565054,
+      "file_mtime_utc": "2026-12-10T08:59:46.951998+00:00",
+      "pjm_rows": 4343,
+      "null_demand": 0,
+      "first_utc": "2025-01-01T06:00:00+00:00",
+      "last_utc": "2025-07-01T04:00:00+00:00"
+    },
+    {
+      "name": "EIA930_BALANCE_2025_Jul_Dec.csv",
+      "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jul_Dec.csv",
+      "sha256": "1146158b972439db7c7f4cc7d0491e07644ddbf244d03b8ecb44cb2c833d10f1",
+      "bytes": 48256021,
+      "file_mtime_utc": "2026-12-10T08:59:24.723156+00:00",
+      "pjm_rows": 4417,
+      "null_demand": 25,
+      "first_utc": "2025-07-01T05:00:00+00:00",
+      "last_utc": "2026-01-01T05:00:00+00:00"
+    }
+  ],
+  "processed_sha256": "ccde90a4ad9c099bc918056a58e59bde4b5f5981bd5eb814ea00c0abaa326c43"
+}

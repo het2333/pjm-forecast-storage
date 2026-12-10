@@ -1,6 +1,7 @@
 """Train, select on validation, then replay a frozen configuration in 2025."""
 
 from datetime import datetime, timezone
+from hashlib import sha256 as hash_sha256
 import json
 from pathlib import Path
 import shutil
@@ -86,6 +87,15 @@ def _new_run(root):
     return run_id, run
 
 
+def _code_fingerprint():
+    source_dir = Path(__file__).parent
+    files = [(f"src/gridcast/{path.name}", path) for path in sorted(source_dir.glob("*.py"))]
+    project_dir = source_dir.parent.parent
+    files.extend((name, project_dir / name) for name in ("pyproject.toml", "uv.lock") if (project_dir / name).is_file())
+    inventory = {name: sha256(path) for name, path in files}
+    return {"sha256": hash_sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest(), "files": inventory}
+
+
 def run_experiment(data_root, artifacts_root, experiment_config, battery_config, tracking=False):
     data_root, artifacts_root = Path(data_root), Path(artifacts_root)
     cfg = json.loads(Path(experiment_config).read_text())
@@ -151,6 +161,7 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
     )
     manifest = {
         "run_id": run_id, "data_manifest": source, "experiment": cfg, "battery": battery,
+        "code_fingerprint": _code_fingerprint(),
         "selection_measure": "2024 validation WAPE", "selected_model": selected,
         "seasonal_model": seasonal, "quantile_calibration_mw_by_hour": radius.tolist(),
         "load_reference_mw": float(np.quantile(train.targets, 0.95)),
