@@ -62,3 +62,12 @@ def test_missing_target_skips_window_for_all_models():
     windows = build_windows(raw, pd.DatetimeIndex([origin]))
     assert windows.targets.shape == (0, 24)
     assert windows.omissions == {"missing_target": 1, "unavailable_history": 0}
+
+
+def test_fitted_and_calibration_labels_obey_the_next_start_cutoff():
+    from gridcast.windows import daily_origins, tuning_origins
+
+    assert daily_origins("train")[-1] == pd.Timestamp("2023-12-30T00:00:00Z")
+    assert tuning_origins()[-1] == pd.Timestamp("2024-06-29T00:00:00Z")
+    assert daily_origins("validation")[-1] == pd.Timestamp("2024-12-30T00:00:00Z")
+    assert daily_origins("test")[0] == pd.Timestamp("2025-01-01T00:00:00Z")

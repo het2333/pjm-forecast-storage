@@ -144,3 +144,56 @@ def train_neural(name, train, validation, epochs, seed, threads):
 
     model.load_state_dict(best_state)
     return model, scale, {"selected_epoch": best_epoch, "learning_curve": history_rows}
+
+
+def cpu_worker():
+    """Keep PyTorch's OpenMP workers in a process separate from tree backends."""
+    import json
+    from pathlib import Path
+    import sys
+    import time
+
+    import pandas as pd
+
+    from .data import write_json
+    from .windows import build_windows, daily_origins, tuning_origins
+
+    phase, snapshot, directory = sys.argv[1:]
+    run = Path(directory)
+    cfg = json.loads((run / "experiment_config.json").read_text())
+    raw = pd.read_parquet(snapshot)["load_mw"]
+    torch.set_num_threads(cfg["threads"])
+    torch.set_num_interop_threads(1)
+    if phase == "validation":
+        training = build_windows(raw, daily_origins("train"))
+        evaluation = build_windows(raw, daily_origins("validation"))
+        tune = build_windows(raw, tuning_origins())
+        curves, timings = {}, {}
+    elif phase == "test":
+        evaluation = build_windows(raw, daily_origins("test"))
+    else:
+        raise ValueError(f"Unknown CPU worker phase {phase}")
+
+    forecasts = {}
+    for name in cfg["neural_models"]:
+        destination = run / "models" / f"{name}.pt"
+        if phase == "validation":
+            print(f"Training {name} on CPU", flush=True)
+            started = time.perf_counter()
+            model, scale, curves[name] = train_neural(name, training, tune, cfg["neural_epochs"],
+                                                      cfg["seed"], cfg["threads"])
+            timings[name] = time.perf_counter() - started
+            torch.save({"state_dict": model.state_dict(), "mean": scale.mean, "std": scale.std}, destination)
+        else:
+            checkpoint = torch.load(destination, map_location="cpu", weights_only=True)
+            model = NETWORKS[name]()
+            model.load_state_dict(checkpoint["state_dict"])
+            scale = Scale(checkpoint["mean"], checkpoint["std"])
+        forecasts[name] = predict_neural(model, evaluation, scale)
+    np.savez_compressed(run / f"neural_{phase}.npz", **forecasts)
+    if phase == "validation":
+        write_json(run / "neural_training.json", {"curves": curves, "timings": timings})
+
+
+if __name__ == "__main__":
+    cpu_worker()

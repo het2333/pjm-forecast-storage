@@ -3,6 +3,9 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import time
 from uuid import uuid4
 
@@ -10,7 +13,6 @@ import joblib
 from lightgbm import LGBMRegressor, early_stopping
 import numpy as np
 import pandas as pd
-import torch
 from xgboost import XGBRegressor
 
 from .data import atomic_file, sha256, write_json
@@ -18,8 +20,9 @@ from .evaluation import (
     QUANTILES, choose_model, forecast_breakdown, monitor_errors, ordered_quantiles,
     point_metrics, quantile_metrics,
 )
-from .neural import predict_neural, train_neural
-from .windows import CALENDAR_NAMES, DELAY, HISTORY, TREE_NAMES, build_windows, daily_origins
+from .windows import (
+    CALENDAR_NAMES, CALIBRATION_START, DELAY, HISTORY, TREE_NAMES, build_windows, daily_origins, tuning_origins,
+)
 
 
 SEASONAL = ("seasonal_48h", "seasonal_168h")
@@ -94,8 +97,7 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
     raw = pd.read_parquet(series_path)["load_mw"]
     train = build_windows(raw, daily_origins("train"))
     validation = build_windows(raw, daily_origins("validation"))
-    tune_days = validation.origins[validation.origins < pd.Timestamp("2024-07-01", tz="UTC")]
-    tune = build_windows(raw, tune_days)
+    tune = build_windows(raw, tuning_origins())
     if min(len(train.origins), len(tune.origins), len(validation.origins)) == 0:
         raise ValueError("No valid training or validation windows")
     run_id, run = _new_run(artifacts_root)
@@ -120,29 +122,29 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
     quantile_models = [_train_lgb(train, tune, cfg, alpha=float(q)) for q in QUANTILES]
     joblib.dump({"lightgbm": lgb, "xgboost": xgb, "quantiles": quantile_models}, model_dir / "tree.joblib")
 
-    networks, curves = {}, {}
-    for name in cfg["neural_models"]:
-        print(f"Training {name} on CPU", flush=True)
-        started = time.perf_counter()
-        neural, scale, curve = train_neural(name, train, tune, cfg["neural_epochs"], cfg["seed"], cfg["threads"])
-        timings[name] = time.perf_counter() - started
-        networks[name] = (neural, scale)
-        curves[name] = curve
-        torch.save({"state_dict": neural.state_dict(), "mean": scale.mean, "std": scale.std},
-                   model_dir / f"{name}.pt")
+    write_json(run / "experiment_config.json", cfg)
+    snapshot = run / "input_snapshot.parquet"
+    shutil.copyfile(series_path, snapshot)
+    if sha256(snapshot) != source["processed_sha256"]:
+        raise ValueError("The source changed during experiment setup")
+    worker = [sys.executable, "-m", "gridcast.neural"]
 
-    def estimate(windows):
+    def estimate(windows, split_name):
+        subprocess.run([*worker, split_name, str(snapshot), str(run)], check=True, timeout=1200)
+        with np.load(run / f"neural_{split_name}.npz") as neural_forecasts:
+            predictions = dict(neural_forecasts.items())
         return {
             **_baselines(windows), "lightgbm": _tree_predict(lgb, windows),
-            "xgboost": _tree_predict(xgb, windows),
-            **{name: predict_neural(model, windows, scale) for name, (model, scale) in networks.items()},
+            "xgboost": _tree_predict(xgb, windows), **predictions,
         }
 
-    validation_forecasts = estimate(validation)
+    validation_forecasts = estimate(validation, "validation")
+    neural_training = json.loads((run / "neural_training.json").read_text())
+    timings.update(neural_training["timings"])
     selected = choose_model(validation.targets, validation_forecasts)
     seasonal = choose_model(validation.targets, {name: validation_forecasts[name] for name in SEASONAL})
     val_bands = _raw_bands(quantile_models, validation)
-    calibration_days = validation.origins >= pd.Timestamp("2024-07-01", tz="UTC")
+    calibration_days = validation.origins >= CALIBRATION_START
     radius = (
         _quantile_radius(val_bands, validation.targets, calibration_days)
         if cfg["interval_calibration"] and calibration_days.any() else np.zeros(validation.horizon)
@@ -153,6 +155,7 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
         "seasonal_model": seasonal, "quantile_calibration_mw_by_hour": radius.tolist(),
         "load_reference_mw": float(np.quantile(train.targets, 0.95)),
         "availability_delay_hours": DELAY, "history_hours": HISTORY,
+        "label_availability_rule": "Fitting and selection labels end no later than the next phase start minus 2h",
     }
     write_json(run / "frozen.json", manifest)
     print(f"Selection frozen before test — {selected}, seasonal reference {seasonal}", flush=True)
@@ -161,7 +164,7 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
     if len(test.origins) == 0:
         raise ValueError("No common 2025 scoring windows")
     started = time.perf_counter()
-    forecasts = estimate(test)
+    forecasts = estimate(test, "test")
     test_inference_s = time.perf_counter() - started
     bands = _apply_calibration(_raw_bands(quantile_models, test), radius)
     lead = np.arange(1, test.horizon + 1)
@@ -204,10 +207,10 @@ def run_experiment(data_root, artifacts_root, experiment_config, battery_config,
         },
         "drift": monitor_errors(validation, validation_forecasts[selected], test, forecasts[selected]),
         "tree_shap": feature_contributions,
-        "neural_training": curves,
+        "neural_training": neural_training["curves"],
         "train_elapsed_s": timings,
         "test_inference_elapsed_s_all_point_models": test_inference_s,
-        "test_inference_scope": "One batch of each point model, CPU, includes feature construction",
+        "test_inference_scope": "Point models on CPU, includes process startup and feature construction",
     }
     write_json(run / "metrics.json", metrics)
     if tracking:

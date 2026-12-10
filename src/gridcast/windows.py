@@ -10,6 +10,7 @@ from pandas.tseries.holiday import USFederalHolidayCalendar
 HORIZON = 24
 HISTORY = 168
 DELAY = 2
+CALIBRATION_START = pd.Timestamp("2024-07-01", tz="UTC")
 ET = "America/New_York"
 SPLITS = {
     "train": ("2022-01-02", "2024-01-01"),
@@ -72,8 +73,16 @@ class Windows:
 
 
 def daily_origins(split):
-    start, end = SPLITS[split]
-    return pd.date_range(start, end, inclusive="left", freq="D", tz="UTC")
+    start, end = (pd.Timestamp(boundary, tz="UTC") for boundary in SPLITS[split])
+    # A model fitted or selected before the next split must only use published labels.
+    final_origin = end - pd.Timedelta(hours=HORIZON + (0 if split == "test" else DELAY))
+    return pd.date_range(start, final_origin, freq="D")
+
+
+def tuning_origins():
+    last_origin = CALIBRATION_START - pd.Timedelta(hours=HORIZON + DELAY)
+    validation = daily_origins("validation")
+    return validation[validation <= last_origin]
 
 
 def calendar_features(targets):
@@ -91,7 +100,7 @@ def calendar_features(targets):
     ]).astype(np.float32)
 
 
-def build_windows(raw, origins):
+def build_windows(raw, origins, *, require_targets=True):
     """Skip paired scoring windows with incomplete targets or long history gaps."""
     origins = pd.DatetimeIndex(origins).tz_convert("UTC")
     raw = raw.sort_index().asfreq("h")
@@ -102,8 +111,8 @@ def build_windows(raw, origins):
     omissions = {"missing_target": 0, "unavailable_history": 0}
     for origin in origins:
         target = origin + target_offsets
-        values = raw.reindex(target).to_numpy(dtype=float)
-        if not np.isfinite(values).all():
+        values = raw.reindex(target).to_numpy(dtype=float) if require_targets else np.full(HORIZON, np.nan)
+        if require_targets and not np.isfinite(values).all():
             omissions["missing_target"] += 1
             continue
         history = origin - history_offsets

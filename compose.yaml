@@ -1,0 +1,24 @@
+services:
+  api:
+    image: gridcast-pjm:local
+    build: .
+    command: ["uvicorn", "gridcast.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:${GRIDCAST_API_PORT:-8765}:8000"]
+    environment:
+      GRIDCAST_ARTIFACTS: /app/artifacts
+    volumes: ["./artifacts:/app/artifacts:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  dashboard:
+    image: gridcast-pjm:local
+    build: .
+    command: ["streamlit", "run", "dashboard.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    ports: ["127.0.0.1:${GRIDCAST_WEB_PORT:-8501}:8501"]
+    environment:
+      GRIDCAST_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
